@@ -12,11 +12,11 @@ description: 为新项目从零搭建开发流程、文档治理与代码质量 
 当用户要求在新电脑恢复或同步全局 Agent 约束，或在探测阶段发现本机尚未配置全局规则时，可基于 [AGENTS.global.md](templates/AGENTS.global.md) 同步到本机对应工具的全局规则位置：
 
 - **Codex**：`~/.codex/AGENTS.md`
-- **Antigravity / Gemini CLI**：`~/.gemini/GEMINI.md`
+- **Antigravity / Gemini CLI**：探测用户已配置的规则入口（如 `~/.gemini/AGENTS.md` 或 `~/.gemini/GEMINI.md`），沿用实际路径，不创建双份规则。
 - **Claude Code**：`~/.claude/CLAUDE.md`
 
 **同步原则**：
-- 先探测本机已安装/存在的工具目录并向用户确认目标路径，未经确认不直接写入用户主目录。
+- 先探测工具及规则路径，仅在授权范围内写入。已有硬链接时原位更新，核对各入口的文件身份和内容，避免替换文件导致链接断开。
 - 目标文件已存在时默认**增量合并或展示差异**，不粗暴覆盖本机既有个人条款。
 - 全局规则（用户级协作边界、验证哲学、沟通偏好等）与项目规则（仓库级 `AGENTS.md`）职责分离，不将全局条款重复拷贝进业务仓库。
 
@@ -36,7 +36,7 @@ description: 为新项目从零搭建开发流程、文档治理与代码质量 
 
 1. **治理档位**：默认推荐 **L1（Day 0 最小骨架）**；若已进入多端联调选 **L2**；若需长期演进与巡检选 **L3**。各档清单见 [分档指南](references/tier-guide.md)。
 2. **代码质量门禁**：确认本项目的标准命令入口（Format / Lint / Typecheck / Unit Test / Build），以及是否需要生成最小 CI workflow（`.github/workflows/quality-ci.yml`）。常见技术栈映射见 [质量门禁参考](references/quality-gates.md)。
-3. **收尾交接 Hook**（L1 默认推荐）：确认是否启用 Stop Hook 自动提醒回写 `handoff.md`，可选 **Codex + Antigravity 双端（推荐）** / 仅 Codex / 仅 Antigravity / 暂不配置。
+3. **收尾交接 Hook**（L1 默认推荐）：确认是否启用 Stop Hook 按需提醒核对交接需求，可选 **Codex + Antigravity 双端（推荐）** / 仅 Codex / 仅 Antigravity / 暂不配置。
 4. **本地服务运行方式与端口基准段**（L2 必选；L1 若探测到有服务端/前端启动需求可按需选配）：
    - 运行方式默认推荐 **Docker Compose（`compose.dev.yml`）**，便于在 Docker Desktop 中一眼查看运行状态与健康度；桌面端/移动端/纯本地脚本选 **本机直启** 或 **混合模式**（后端与中间件进 Docker，原生端走本机）。
    - **项目端口基准段**：基于 `~/.project-sop/ports.json`（静态台账）与本机活体端口探测，推荐下一个空闲的百位基准段（从 `20100` 起按 `+100` 递增，如 `20100`、`20200`；本项目内 Worktree 槽位默认按 `+10` 偏移），并确认是否将本项目端口段登记到用户本机 `~/.project-sop/ports.json`（默认推荐，便于单机多项目查重）。
@@ -68,7 +68,7 @@ description: 为新项目从零搭建开发流程、文档治理与代码质量 
   - 落地 `audit-project-docs` 巡检 Skill（基于 [audit-project-docs.SKILL.md](templates/skills/audit-project-docs.SKILL.md)）
 
 **写入原则**：
-- 规则文件（各级 `AGENTS.md`）只写长期约束与标准入口，不写阶段流水账或日期。
+- 按任务读取上下文，按需交接。跨项目协作由全局规则维护，根目录保留项目边界、质量门禁及专项入口，模块只补充特例。将各模块提交门禁汇总到根目录，避免子目录重复定义。未配置全局约定时先核实当地决策与授权边界。
 - 仅写入本项目真实存在的命令和目录；尚未搭建的命令在模板中标明 `待配置` 并记入 `docs/开发进度.md`。
 
 **完成标准**：选定档位的全部文件已落盘，且所有生成文件中无残留 `{{...}}` 占位符。
@@ -83,6 +83,6 @@ description: 为新项目从零搭建开发流程、文档治理与代码质量 
 4. 若启用了 Docker Compose，运行 `docker compose -f compose.dev.yml config --quiet` 校验编排语法（若本机未启动 Docker 则做静态核对并说明），并核对所有需宿主机访问/调试的服务启动命令已绑定 `0.0.0.0` 且通过 `ports:` 显式映射宿主机端口；若启用了本机端口台账，确认 `~/.project-sop/ports.json` JSON 语法有效且包含本项目记录。
 5. 若已配置 Lint / Test 命令，确认命令入口可执行或明确标注尚未初始化。
 6. 若目标仓库托管在 GitHub / GitLab，提醒在仓库设置中开启 PR 合并后自动删除源分支（**Automatically delete head branches**），并建议本地开启 `git config --global fetch.prune true`。
-7. 若目标仓库是 Git 仓库且处于命名分支，按用户习惯提示是否提交本次治理骨架。
+7. 若目标仓库是 Git 仓库且处于命名分支，按项目既有约定执行提交，合入与推送遵循会话授权。
 
-**最终回复**：简明列出本次落地的档位、新增/更新的文件清单、文档检查结果，以及下一步开始业务开发的入口（如冷启动读法、常用质量门禁命令和后续升级到下一档的时机）。
+**最终回复**：简明列出本次落地的档位、新增/更新的文件清单、文档检查结果，以及下一步开始业务开发的入口（如按任务读取上下文、常用质量门禁命令和后续升级到下一档的时机）。

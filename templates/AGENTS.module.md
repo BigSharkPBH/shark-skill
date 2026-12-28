@@ -8,15 +8,10 @@
 - **技术栈与运行环境**：{{MODULE_TECH_STACK}}
 - **关键目录**：{{MODULE_DIRS}}
 
-## 本地开发与质量命令
+## 本地开发与验证
 
-在本模块目录下执行：
-
-- **本地启动**：`{{MODULE_DEV_CMD}}`
-- **Lint / 格式化**：`{{MODULE_LINT_CMD}}`
-- **类型检查**：`{{MODULE_TYPECHECK_CMD}}`
-- **测试**：`{{MODULE_TEST_CMD}}`
-- **构建**：`{{MODULE_BUILD_CMD}}`
+- 本地启动入口为 `{{MODULE_DEV_CMD}}`。
+- 提交前按[根目录质量门禁](../AGENTS.md#代码质量门禁)执行，模块仅补充特有的验证场景。
 
 ## 模块特有约束
 

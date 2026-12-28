@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Stop Hook：收尾前检查是否遗漏回写根目录 handoff.md（零第三方依赖）。
-
-同时兼容 Antigravity (.agents/hooks.json) 与 Codex (.codex/hooks.json) 的 Stop 生命周期事件。
-仅在近期（默认 60 分钟内）存在代码改动或新提交、且 handoff.md 缺失或早于最新改动时拦截一次，
-避免纯讨论或只读排查场景产生打扰。
-"""
+"""双端 Stop Hook 仅提示核对交接需求，是否写入由根目录 AGENTS.md 决定。"""
 
 from __future__ import annotations
 
@@ -79,59 +74,23 @@ def resolve_repo_root(payload: dict) -> Path | None:
     return None
 
 
-def parse_changed_paths(porcelain: str) -> list[str]:
-    paths: list[str] = []
-    for line in porcelain.splitlines():
-        if len(line) < 4:
+def has_recent_changes(repo_root: Path, cutoff: float) -> bool:
+    # 已提交的 HEAD 可能来自其他任务。只检查当前工作树，使用 NUL 分隔保留中文路径。
+    status = run_git(repo_root, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=normal")
+    for record in (status or "").split("\0"):
+        path = record[3:]
+        if not path or path in IGNORED_STATUS_FILES or path.startswith(IGNORED_STATUS_PREFIXES):
             continue
-        raw_path = line[3:].strip()
-        if " -> " in raw_path:
-            raw_path = raw_path.split(" -> ", 1)[1].strip()
-        raw_path = raw_path.strip('"').replace("\\", "/")
-        if not raw_path or raw_path in IGNORED_STATUS_FILES or raw_path.startswith(IGNORED_STATUS_PREFIXES):
-            continue
-        paths.append(raw_path)
-    return paths
-
-
-def latest_activity_mtime(repo_root: Path, recent_seconds: int) -> tuple[float | None, str]:
-    now = time.time()
-    cutoff = now - recent_seconds
-    latest_mtime: float | None = None
-    activity_kind = ""
-
-    porcelain = run_git(repo_root, "status", "--porcelain", "--untracked-files=normal")
-    if porcelain:
-        changed = parse_changed_paths(porcelain)
-        for rel in changed:
-            target = repo_root / rel
-            if target.exists():
-                try:
-                    mtime = target.stat().st_mtime
-                except OSError:
-                    continue
-            else:
-                # 文件被删除时回退检查父目录或 git index 的修改时间
-                fallback = target.parent if target.parent.exists() else (repo_root / ".git" / "index")
-                try:
-                    mtime = fallback.stat().st_mtime
-                except OSError:
-                    continue
-            if mtime >= cutoff and (latest_mtime is None or mtime > latest_mtime):
-                latest_mtime = mtime
-                activity_kind = "工作区有未提交改动"
-
-    head_ts_raw = run_git(repo_root, "log", "-1", "--format=%ct")
-    if head_ts_raw:
+        target = repo_root / path
         try:
-            head_ts = float(head_ts_raw.strip())
-        except ValueError:
-            head_ts = 0.0
-        if head_ts >= cutoff and (latest_mtime is None or head_ts > latest_mtime):
-            latest_mtime = head_ts
-            activity_kind = "本轮有新的 Git 提交"
-
-    return latest_mtime, activity_kind
+            # 删除的文件没有时间戳，使用所在目录的变动时间。
+            if not target.exists():
+                target = target.parent
+            if target.stat().st_mtime > cutoff:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def check_handoff(agent: str, payload: dict, recent_minutes: int) -> int:
@@ -150,35 +109,28 @@ def check_handoff(agent: str, payload: dict, recent_minutes: int) -> int:
     if repo_root is None:
         return emit(agent, should_continue=False)
 
-    latest_mtime, activity_kind = latest_activity_mtime(repo_root, recent_minutes * 60)
-    if latest_mtime is None:
+    cutoff = time.time() - recent_minutes * 60
+    handoff_path = repo_root / "handoff.md"
+    try:
+        # 允许两秒文件系统时间戳误差。
+        cutoff = max(cutoff, handoff_path.stat().st_mtime + 2.0)
+    except FileNotFoundError:
+        pass
+    except OSError:
         return emit(agent, should_continue=False)
 
-    handoff_path = repo_root / "handoff.md"
-    if handoff_path.exists():
-        try:
-            handoff_mtime = handoff_path.stat().st_mtime
-        except OSError:
-            return emit(agent, should_continue=False)
-        # 2 秒容差，避免文件系统时间戳精度误差
-        if handoff_mtime + 2.0 >= latest_mtime:
-            return emit(agent, should_continue=False)
-        status_desc = "根目录 `handoff.md` 尚未在最新改动后更新"
-    else:
-        status_desc = "根目录尚无 `handoff.md`"
+    if not has_recent_changes(repo_root, cutoff):
+        return emit(agent, should_continue=False)
 
-    agent_label = "Antigravity" if agent == "antigravity" else "Codex"
     reminder = (
-        f"检测到{activity_kind}，但{status_desc}。"
-        f"请先按 `AGENTS.md` 约定回写根目录 `handoff.md`（更新方标注 `{agent_label}`，记录当前任务、分支、状态、已完成项、验证结果与下一步），"
-        f"若即将提交阶段成果也请顺手核对 `docs/近期进展.md`，完成后再结束。"
-        f"如本轮仅为只读排查或无需交接，请简述原因后直接结束。"
+        "工作树近期有未提交改动，可能来自其他任务。请按 `AGENTS.md` 的「跨 Agent 交接」判断。"
+        "仅在本任务需要交接时更新 `handoff.md`。只读、无关改动或无后续事项可直接结束，无需解释。"
     )
     return emit(agent, should_continue=True, reason=reminder)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Stop Hook：检查 handoff.md 是否已回写")
+    parser = argparse.ArgumentParser(description="Stop Hook 按需提醒核对交接")
     parser.add_argument(
         "--agent",
         choices=("antigravity", "codex"),
@@ -189,7 +141,7 @@ def main() -> int:
         "--recent-minutes",
         type=int,
         default=60,
-        help="仅检查最近 N 分钟内的改动或提交，避免旧仓库纯问答误触发（默认 60）",
+        help="仅检查最近 N 分钟内的未提交改动（默认 60）",
     )
     args = parser.parse_args()
 

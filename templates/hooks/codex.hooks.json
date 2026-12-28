@@ -1,4 +1,5 @@
 {
+  "description": "按需提醒核对本任务的交接需求。",
   "hooks": {
     "Stop": [
       {
