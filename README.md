@@ -12,6 +12,8 @@
 
 进度文档、交接提醒、Docker、CI 和各专项 Skill 均可独立选用。文档检查使用 Python 标准库，覆盖相对链接、跨页 Markdown 章节、引用路径和 Skill 元数据。
 
+新项目默认推荐[分级交付](references/tier-guide.md#分级交付)，任务分支留在本地。按需启用[提交与合入检查](references/quality-gates.md#提交与合入检查)、[多目标同步](templates/skills/manage-worktree.SKILL.md#主干同步)和[发布与回退](templates/skills/release.SKILL.md)。长期授权由每个项目单独确认。
+
 ## 安装与使用
 
 ### 安装
@@ -33,6 +35,7 @@ git clone https://github.com/BigSharkPBH/project-sop-bootstrap.git
 - “按 `project-sop-bootstrap` 把当前仓库的治理体系从 L1 升级到 L2”
 - “用 `project-sop-bootstrap` 精简现有治理规则，保留项目决策和有效门禁，合并重复内容并修复引用。”
 - “用 `project-sop-bootstrap` 把我的全局 Agent 约定同步到这台新电脑”
+- “用 `project-sop-bootstrap` 对照这个项目最新的协作规则和工程门禁，把通用做法补回 SOP Skill。”
 
 ## 许可证
 
