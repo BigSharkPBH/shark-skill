@@ -1,18 +1,13 @@
 # {{MODULE_NAME}} 模块约定
 
-适用于本目录，继承 [根目录约定](../AGENTS.md)。
+继承[根目录约定](../AGENTS.md)，提交检查见[代码质量门禁](../AGENTS.md#代码质量门禁)。
 
-## 模块职责与边界
+## 职责与入口
 
-- **职责范围**：{{MODULE_RESPONSIBILITY}}
-- **技术栈与运行环境**：{{MODULE_TECH_STACK}}
-- **关键目录**：{{MODULE_DIRS}}
-
-## 本地开发与验证
-
+- 职责范围为 {{MODULE_RESPONSIBILITY}}。
+- 技术栈与运行环境为 {{MODULE_TECH_STACK}}。关键目录见 {{MODULE_DIRS}}。
 - 本地启动入口为 `{{MODULE_DEV_CMD}}`。
-- 提交前按[根目录质量门禁](../AGENTS.md#代码质量门禁)执行，模块仅补充特有的验证场景。
 
-## 模块特有约束
+## 特有约束与验证
 
-- {{MODULE_CONSTRAINTS}}
+{{MODULE_CONSTRAINTS}}
