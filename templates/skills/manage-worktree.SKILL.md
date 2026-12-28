@@ -31,7 +31,7 @@ git worktree add ../{{PROJECT_SLUG}}.worktrees/<slug> <branch>
 
 ## 合并后回收
 
-任务分支合入 main 后按顺序清理，只回收本工作树实际创建且已核实归属的资源。
+按[项目授权](../../../AGENTS.md#分支与提交规范)回收前，确认远端主干已包含本次成果。推送失败或尚未确认时保留现场。无远端项目按本地主干核对。只回收本任务已核实归属的资源。
 
 1. 核对工作树进程或 Compose 项目名，按项目约定停止本槽位服务，按授权回收独立临时逻辑库。未启动服务或未建库时跳过对应操作，保留主仓容器、数据库及数据卷。
 2. 确认没有待保留的改动和本地资料后，在主仓执行 `git worktree remove ../{{PROJECT_SLUG}}.worktrees/<slug>` 和 git worktree prune。
