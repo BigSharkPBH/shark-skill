@@ -2,7 +2,7 @@
 """通用文档一致性检查（零第三方依赖，约定优于配置）。
 
 默认检查项：
-1. Markdown 相对链接目标是否存在（跳过外链与页内锚点）。
+1. 相对链接目标和跨页 Markdown 章节是否存在（跳过外链与页内锚点）。
 2. 正文反引号包裹的仓库内路径是否有效，且不含本机绝对路径（支持“路径基准：”声明）。
 3. `.agents/skills/<dir>/SKILL.md` 的顶部元数据（name 唯一且与目录同名，description 非空）。
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -102,14 +103,19 @@ def display(path: Path) -> str:
         return str(path).replace("\\", "/")
 
 
+def is_project_doc(path: Path) -> bool:
+    path = path.resolve()
+    return (
+        path.is_relative_to(ROOT)
+        and not path.is_relative_to(ROOT / "docs/密码")
+        and path != ROOT / "handoff.md"
+        and not SKIP_PARTS.intersection(path.relative_to(ROOT).parts)
+        and path.is_file()
+    )
+
+
 def discover_markdown_files() -> list[Path]:
-    files: list[Path] = []
-    for path in sorted(ROOT.rglob("*.md")):
-        rel_parts = path.relative_to(ROOT).parts
-        if SKIP_PARTS.intersection(rel_parts):
-            continue
-        files.append(path)
-    return files
+    return sorted(path for path in ROOT.rglob("*.md") if is_project_doc(path))
 
 
 def strip_fenced_code_blocks(text: str) -> str:
@@ -132,23 +138,48 @@ def strip_fenced_code_blocks(text: str) -> str:
     return "\n".join(lines)
 
 
+def markdown_anchors(text: str) -> set[str]:
+    """识别井号标题、重复标题编号与显式 HTML 锚点。"""
+    body = strip_fenced_code_blocks(text)
+    anchors = set(re.findall(r"""<(?:a|h[1-6])\b[^>]*?\s(?:id|name)=["']([^"']+)["']""", body, re.I))
+    for heading in re.findall(r"^ {0,3}#{1,6}[ \t]+(.+)$", body, re.M):
+        title = re.sub(r"[ \t]+#+[ \t]*$", "", heading).strip().lower()
+        title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+        slug = "".join(c for c in title if c in " _-" or unicodedata.category(c)[0] in "LMN")
+        base = slug.replace(" ", "-")
+        anchor = base
+        number = 0
+        while anchor in anchors:
+            number += 1
+            anchor = f"{base}-{number}"
+        anchors.add(anchor)
+    return anchors
+
+
 def check_links(files: list[Path], *, clean_checkout: bool = False) -> list[str]:
     problems: list[str] = []
+    anchors: dict[Path, set[str]] = {}
     for path in files:
         prose = strip_fenced_code_blocks(path.read_text(encoding="utf-8"))
         for match in LINK_RE.finditer(prose):
             target = match.group(1).strip()
             if not target or target.startswith(("http://", "https://", "mailto:", "#", "file://")):
                 continue
-            raw = target.split("#", 1)[0].strip()
+            raw, _, fragment = target.partition("#")
             if not raw:
                 continue
-            relative = urllib.parse.unquote(raw)
+            relative = urllib.parse.unquote(raw.strip())
             candidate = (path.parent / relative).resolve()
             if not candidate.exists():
                 if clean_checkout and candidate in LOCAL_ONLY_PATHS:
                     continue
                 problems.append(f"{display(path)} -> 链接目标不存在: {target}")
+                continue
+            if fragment and candidate.suffix.lower() == ".md" and is_project_doc(candidate):
+                if candidate not in anchors:
+                    anchors[candidate] = markdown_anchors(candidate.read_text(encoding="utf-8"))
+                if urllib.parse.unquote(fragment) not in anchors[candidate]:
+                    problems.append(f"{display(path)} -> 章节不存在: {target}")
     return problems
 
 
@@ -231,9 +262,6 @@ def extract_path_tokens(prose: str) -> list[str]:
 def check_inline_paths(files: list[Path], *, clean_checkout: bool = False) -> list[str]:
     problems: list[str] = []
     for path in files:
-        # 跳过私密索引文件内的路径细节校验
-        if "密码" in path.relative_to(ROOT).parts:
-            continue
         prose = strip_fenced_code_blocks(path.read_text(encoding="utf-8"))
         baseline_match = BASELINE_RE.search(prose)
         baseline = (ROOT / baseline_match.group(1).strip().strip("/")) if baseline_match else None

@@ -1,5 +1,3 @@
 # 近期进展
 
-> 维护方式见[进度与计划](AGENTS.md#进度与计划)。
-
-- **{{INIT_DATE}}** · `{{INIT_BRANCH}}`：初始化项目开发、文档治理与代码质量 SOP 骨架（见 [根目录约定](../AGENTS.md) 与 [开发进度](开发进度.md)）。
+- **{{DATE}}** · {{MILESTONE}}（[{{ENTRY_TITLE}}]({{ENTRY_PATH}})）

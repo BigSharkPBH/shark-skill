@@ -5,11 +5,11 @@ description: 启动、重启或停止 {{PROJECT_NAME}} 本地服务，核实工�
 
 # 本地服务启停
 
-运行方式为 {{RUNTIME_MODE}}。默认以主仓 Slot 0 为准，工作树槽位与端口按[工作树管理](../manage-worktree/SKILL.md)配置。
+运行方式为 {{RUNTIME_MODE}}。以目标工作区的实际配置为准。
 
-## 服务清单与默认端口（Slot 0 主仓）
+## 服务清单与默认端口
 
-| 服务 | 运行方式 | Compose 服务名 / 目录 | 端口变量（Slot 0 默认） | 启动 / 重启入口 | 就绪检查 |
+| 服务 | 运行方式 | Compose 服务名 / 目录 | 端口变量（默认值） | 启动 / 重启入口 | 就绪检查 |
 | --- | --- | --- | --- | --- | --- |
 | {{SERVICE_1_NAME}} | {{SERVICE_1_MODE}} | `{{SERVICE_1_TARGET}}` | `{{SERVICE_1_PORT_VAR}}`（`{{SERVICE_1_PORT}}`） | `{{SERVICE_1_CMD}}` | `{{SERVICE_1_HEALTH}}` |
 

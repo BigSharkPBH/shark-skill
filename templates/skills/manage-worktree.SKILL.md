@@ -27,12 +27,12 @@ git worktree add ../{{PROJECT_SLUG}}.worktrees/<slug> <branch>
 - 按需补齐本地依赖和授权配置。使用 Git 忽略的独立 .env，不用符号链接共享主仓配置。同步更新端口、API 地址与跨域允许范围。
 - 使用 Compose 时设置项目名 `{{PROJECT_SLUG}}-wt<N>`，清空 COMPOSE_PROFILES，不重复启动主仓基础设施。
 - 共享数据库实例时，容器经 host.docker.internal、本机经 127.0.0.1 连接主仓端口。启动会写入或迁移的服务前创建或核实独立逻辑库 `{{PROJECT_SLUG}}_wt<N>`，Redis 使用独立 DB 或键前缀。纯前端或只读排查可复用主仓后端或只读连接。
-- 服务启停按[本地服务启动](../start-local-services/SKILL.md)执行。
+- 使用项目已有服务入口，启动后从宿主机核对就绪状态。
 
 ## 合并后回收
 
 任务分支合入 main 后按顺序清理，只回收本工作树实际创建且已核实归属的资源。
 
 1. 核对工作树进程或 Compose 项目名，按项目约定停止本槽位服务，按授权回收独立临时逻辑库。未启动服务或未建库时跳过对应操作，保留主仓容器、数据库及数据卷。
-2. 在主仓执行 `git worktree remove ../{{PROJECT_SLUG}}.worktrees/<slug>` 和 git worktree prune。
+2. 确认没有待保留的改动和本地资料后，在主仓执行 `git worktree remove ../{{PROJECT_SLUG}}.worktrees/<slug>` 和 git worktree prune。
 3. 执行 `git branch -d <branch>`，远端清理遵循[分支与提交规范](../../../AGENTS.md#分支与提交规范)。

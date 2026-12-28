@@ -1,49 +1,44 @@
-# 治理分档与演进指南（L1 → L2 → L3）
+# 按需选择治理能力
 
-根据项目当前成熟度选择档位，避免 Day 0 过度工程化。同一仓库后续随时可再次唤醒 `project-sop-bootstrap` 做增量升级。
+档位用于推荐，按项目现状跨档选用，无需凑齐文件。已具备等效入口时沿用。只为实际启用的内容建立引用。
 
-## 档位总览
+| 档位 | 适用场景 | 建议重点 |
+| --- | --- | --- |
+| L1 基础治理 | 新项目、小工具 | 根约定、可执行的检查和实际验收 |
+| L2 工程协作 | 多模块、跨端联调 | 模块特例、架构与契约、跨工程验证、运行隔离 |
+| L3 长期演进 | 持续交付与维护 | 重大取舍、验收基线、长期回归与存量巡检 |
 
-| 档位 | 适用阶段 | 核心目标 | 建议升级信号 |
-| --- | --- | --- | --- |
-| **L1** | Day 0 ~ 早期探索（0→1） | 建立清晰边界、不失忆交接、轻量文档与基础质量门禁 | 出现前后端/多模块联调、需要统一启停多服务，或文档开始撑大上下文 |
-| **L2** | 多端/多模块联调成型期 | 模块职责隔离、按需加载架构与契约 Skill、服务启停标准化 | 架构取舍增多、多环境凭据增多、或文档开始出现隐性漂移 |
-| **L3** | 长期演进/多人多 Agent 协作 | ADR 决策留档、存量定期巡检、完整发布与验收闭环 | 已具备完整治理体系，按需局部裁剪即可 |
+## 项目规则与文档
 
-## L1：最小可用骨架
+- [根约定](../templates/AGENTS.root.md)保留有依据的项目决策、适用的工程规则、质量门禁和验收要求。按实际入口链接相关文档与项目 Skills。模块有独有约束时才加[模块约定](../templates/AGENTS.module.md)。
+- 有正式文档需要治理时使用 [docs/AGENTS.md](../templates/docs/AGENTS.md)。需要跟踪现状或阶段成果时分别选用[开发进度](../templates/docs/progress.md)和[近期进展](../templates/docs/recent-progress.md)，可各自独立。重大架构取舍沿用现有记录或在 docs/架构决策/ 记录背景、选择、依据、代价与取代关系。
+- 有文档或项目 Skill 时可将[检查脚本](../templates/scripts/check_docs.py)放入 scripts/docs-check/，在根目录执行 `python scripts/docs-check/check_docs.py`。CI 使用 `--clean-checkout`。核对相对链接、跨页标题、路径和 Skill 元数据。已有项目按需扩展契约或配置检查。
+- 合并 Git 忽略项时保留已有规则，按需追加 `temp/`、`logs/`、`handoff.md`、`.env`、`.env.*`、`*.local` 和 `compose.override.yml`，保留示例文件如 `!.env.example`。区分个人与共享编辑器配置。先查已跟踪文件，不自动取消跟踪。
+- 本地私密索引沿用项目位置，新建时默认忽略 `/docs/密码/`，写入前核实忽略生效。检查脚本默认跳过该目录和根目录 handoff.md，路径不同时同步调整。只登记环境、用途、配置路径和准确键名。共享文档链接到正式配置说明，示例只列键名和用途。沿用既有凭据加载方式。
 
-落地清单：
+## 专项操作
 
-1. `AGENTS.md`：项目边界、按任务读取上下文、按需交接、目录组织、分支提交与质量门禁。
-2. `docs/AGENTS.md`：文档单一事实来源、命名规范与更新触发点。
-3. `docs/开发进度.md`：维护当前目标、状态与卡点。
-4. `docs/近期进展.md`：按文档治理约定记录有长期价值的阶段成果。
-5. `scripts/docs-check/check_docs.py`：纯 Python 标准库脚本，检查 Markdown 相对链接、反引号仓库路径、Skill 元数据。
-6. `.gitignore` 增量补充：`temp/`、`logs/`、`handoff.md`、`.env`、`*.local`（若选配 Docker 同步追加 `compose.override.yml`）。
-7. `.env.example`（若缺失）：只列配置键名与用途注释，不放真实值。
-8. **交接提醒（可选）**：按授权为 Antigravity 或 Codex 配置共享 Stop Hook。根据近期未提交改动提示核对是否需要交接，具体条件见项目规则。
-9. `.github/workflows/quality-ci.yml`（可选）：Push / PR 自动运行 Lint + Test + `docs-check`。
-10. **本地服务与并行工作树骨架（按需选配）**：若项目在 Day 0 即包含服务端/前端/中间件启动需求，可在 L1 提前落地 `start-local-services` 与 `manage-worktree`。仅 Docker 或混合模式生成 `compose.dev.yml`，经确认后登记端口。
+有重复执行且需要特殊步骤的任务时，在 .agents/skills/ 下按目录名创建 SKILL.md。需要导航时使用[索引模板](../templates/skills/README.md)，只列实际入口。
 
-## L2：多端与联调扩展
+| 触发条件 | 模板与裁剪 |
+| --- | --- |
+| 需要追踪模块边界、调用链或状态归属 | [架构](../templates/skills/architecture.SKILL.md) |
+| 有跨端、跨服务或公开协议 | [接口契约](../templates/skills/api-contract.SKILL.md) |
+| 需要管理本地服务 | [服务启停](../templates/skills/start-local-services.SKILL.md) |
+| 并行写入或隔离运行 | [工作树管理](../templates/skills/manage-worktree.SKILL.md)，仅隔离文件时省去运行环境步骤 |
+| 长期核对正式文档和 Skill | [存量巡检](../templates/skills/audit-project-docs.SKILL.md) |
+| 反复执行特定业务验收或部署 | 按项目已有操作、授权边界和成功条件编写 |
 
-在 L1 基础上增量补充：
+架构与契约优先链接现有正文，必要时补对应分册。启停与工作树可独立选用，同时启用时互链，端口与服务清单只维护一处。
 
-1. **子工程 `AGENTS.md`**：继承根目录约定，仅补充模块特有的技术、运行和验证要求。
-2. **项目内按需加载 Skills（`.agents/skills/`）**：
-   - `<project>-architecture/SKILL.md`：按场景路由到 `references/` 中的系统总图、模块职责与核心调用链，避免将大段架构文档塞入 `AGENTS.md`。
-   - `<project>-api-contract/SKILL.md`：按主题路由到 `references/` 中的跨端接口契约、鉴权、错误码与流式事件协议。
-   - `start-local-services/SKILL.md`：固化各服务启停入口、Docker Desktop 优先、按当前 `.env` 识别主仓/Worktree 槽位与健康检查标准（兼容混合/本机模式）。
-   - `manage-worktree/SKILL.md`：指导并行 Git Worktree 的目录约定、槽位端口偏移（`+10`）、`.env` 覆写、共享 DB 实例逻辑库隔离与合并后“三清”回收。
-   - `.agents/skills/README.md`：项目 Skill 索引表与维护规则。
-3. **开发环境容器编排（Docker / 混合模式推荐）**：根目录落地 `compose.dev.yml`，默认采用项目专属百位端口段（经确认后登记至本机 `~/.project-sop/ports.json`）、不写死 `container_name`、有状态基础设施通过 `profiles: ["infra"]` 供主仓运行并由 Worktree 共享实例；所有需宿主机访问/调试的服务与中间件在容器内监听 `0.0.0.0` 并通过 `ports:` 显式对外映射（默认 `0.0.0.0`），同时配置 `healthcheck` 与热重载挂载约定。
-4. **质量门禁扩展**：补齐集成测试/端到端测试入口；按需在 `scripts/docs-check/check_docs.py` 增加接口路由与契约文档的双向核对。
+## 可选自动化
 
-## L3：长期演进与巡检扩展
+- **交接提醒**。按授权选择 Codex、Antigravity 或双端。将[共享脚本](../templates/scripts/check_handoff_stop.py)放入 scripts/hooks/，把 [Codex 配置](../templates/hooks/codex.hooks.json)合入 .codex/hooks.json、[Antigravity 配置](../templates/hooks/antigravity.hooks.json)合入 .agents/hooks.json。核对 JSON、脚本相对路径及所选端空输入和重复提醒保护。Hook 仅提醒，是否交接由项目决定。
+- **CI**。需要 GitHub Actions 时按[工作流模板](../templates/ci/quality-ci.yml)选取已配置的检查，调整触发分支、工作目录、运行环境和安装步骤，移除未启用的 job 或步骤。
 
-在 L2 基础上增量补充：
+## 本地运行与端口
 
-1. **架构决策记录（ADR）**：创建 `docs/架构决策/README.md`，记录重大架构/选型取舍（状态、背景、选择理由、接受代价、取代关系）。
-2. **多环境私密索引**：创建 `docs/密码/README.md`，只登记环境、服务、用途、凭据位置及配置项名称，不记录真实值。
-3. **存量文档巡检 Skill**：在 `.agents/skills/audit-project-docs/SKILL.md` 落地定期/手动巡检流程，在当次聊天中直接汇报偏差，不堆积巡检报告文件。
-4. **交付前复核扩展**：在 L1 收尾交接 Hook 的基础上，按需扩展提交前检查（如 `pre-commit` 或契约一致性校验）。
+- 根据项目沿用 Docker Compose、本机直启或混合模式。新建多服务环境优先推荐 Compose。保留现有项目名、数据卷及可访问范围，不擅自变更暴露面。
+- 分配新端口前核对本机进程、Docker 和 `~/.project-sop/ports.json`（如有），包含已停机项目。从 20100 起按 100 选择空闲段，工作树默认按 10 偏移。路径失效只提示可回收。
+- 经确认才增量登记本机台账。沿用 UTF-8 JSON 中的 projects 列表或按 slug 映射，记录project、slug、path、port_base、slot_step、services（偏移与默认端口）及 updated_at，核对 JSON 与归属。
+- Docker 或混合模式可用[开发编排](../templates/docker/compose.dev.yml)。端口变量化，不固定 container_name，主仓用 infra profile 管理共享基础设施。需要宿主机访问的服务在容器内监听 0.0.0.0，使用 ports 显式映射，按已确认的访问范围选择宿主机绑定地址。执行 `docker compose -f compose.dev.yml config --quiet`。实际启动后从宿主机核对就绪情况。
