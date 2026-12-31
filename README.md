@@ -12,7 +12,7 @@
 
 进度文档、交接提醒、Docker、CI 和各专项 Skill 均可独立选用。文档检查使用 Python 标准库，覆盖相对链接、跨页 Markdown 章节、引用路径和 Skill 元数据。
 
-新项目默认推荐[分级交付](references/tier-guide.md#分级交付)，任务分支留在本地。按需启用[提交与合入检查](references/quality-gates.md#提交与合入检查)、[多目标同步](templates/skills/manage-worktree.SKILL.md#主干同步)和[发布与回退](templates/skills/release.SKILL.md)。长期授权由每个项目单独确认。
+新项目默认推荐[分级交付](references/tier-guide.md#分级交付)，任务分支留在本地。按需启用[提交与合入检查](references/quality-gates.md#提交与合入检查)、[多目标同步](templates/skills/manage-worktree.SKILL.md#主干同步)和[发布与回退](templates/skills/release.SKILL.md)。沿用个人全局授权，仅需单独确认项目新增的权限。
 
 ## 安装与使用
 
