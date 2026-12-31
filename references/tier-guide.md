@@ -45,7 +45,7 @@
 | 并行写入、隔离运行或多目标同步 | [工作树管理](../templates/skills/manage-worktree.SKILL.md)，仅保留适用步骤 |
 | 长期核对正式文档和 Skill | [存量巡检](../templates/skills/audit-project-docs.SKILL.md) |
 | 反复执行特定业务验收 | 按项目已有操作、授权边界和成功条件编写 |
-| 重复发布、回退或现场核对 | [发布与回退](../templates/skills/release.SKILL.md)，填入实际操作入口，省去未使用的标签、数据库或外部编排步骤 |
+| 重复发布、回退或现场核对 | [发布与回退](../templates/skills/release.SKILL.md)，填入实际操作入口，省去未使用的数据库或外部编排步骤 |
 
 架构与契约优先链接现有正文，必要时补对应分册。启停与工作树可独立选用，同时启用时互链，端口与服务清单只维护一处。
 
