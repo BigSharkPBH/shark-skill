@@ -34,27 +34,51 @@ $shark-skill:ask-shark 帮我查一下首页变慢的原因，先别改代码。
 $shark-skill:how 我点发送以后，消息经过哪些地方？什么时候才算保存成功？
 ```
 
-## 按需选择
+## 选择入口与整理需求
 
 | 入口 | 适合的请求 |
 | --- | --- |
 | [ask-shark](plugins/shark-skill/skills/ask-shark/SKILL.md) | 推荐适合的 Skill，或直接选择并按需使用 |
+| [recall](plugins/shark-skill/skills/recall/SKILL.md) | 上次做到哪里了，还有什么没验证 |
 | [in-your-own-words](plugins/shark-skill/skills/in-your-own-words/SKILL.md) | 用你的话说说我想解决什么问题 |
 | [brainstorming](plugins/shark-skill/skills/brainstorming/SKILL.md) | 我还没想清楚，陪我一次聊一个问题 |
+| [sharpen](plugins/shark-skill/skills/sharpen/SKILL.md) | 把这段话整理成能直接交给另一个 AI 的提示词 |
 | [planning](plugins/shark-skill/skills/planning/SKILL.md) | 把聊过的内容整理成分阶段、能验收的计划 |
-| [project-sop-bootstrap](plugins/shark-skill/skills/project-sop-bootstrap/SKILL.md) | 初始化项目、升级或精简协作规则、同步全局约定 |
+
+## 理解与改造系统
+
+| 入口 | 适合的请求 |
+| --- | --- |
 | [how](plugins/shark-skill/skills/how/SKILL.md) | 从一次操作讲清现有功能怎么运行、数据存在哪里、哪个模块负责 |
 | [why](plugins/shark-skill/skills/why/SKILL.md) | 查提交和决策记录，解释当初为什么这样设计 |
 | [architect](plugins/shark-skill/skills/architect/SKILL.md) | 比较两种模块划分，判断状态由谁负责 |
+| [state-model](plugins/shark-skill/skills/state-model/SKILL.md) | 画出订单的状态变化，找出取消和支付同时发生时的冲突 |
+| [refactor](plugins/shark-skill/skills/refactor/SKILL.md) | 保持对外行为不变，合并重复逻辑或迁移旧接口 |
 | [blast-radius](plugins/shark-skill/skills/blast-radius/SKILL.md) | 改掉这个默认值会影响哪些旧客户端 |
 | [diagnosing-bugs](plugins/shark-skill/skills/diagnosing-bugs/SKILL.md) | 定位这次变慢的原因，按要求修复并复测 |
+
+## 评估与验收
+
+| 入口 | 适合的请求 |
+| --- | --- |
 | [benchmark](plugins/shark-skill/skills/benchmark/SKILL.md) | 公平比较两个方案的性能，判断提速结论是否可信 |
 | [test-design](plugins/shark-skill/skills/test-design/SKILL.md) | 设计测试用例，检查测试能否发现目标错误 |
 | [code-review](plugins/shark-skill/skills/code-review/SKILL.md) | 只读审查本次改动，指出有证据的回归风险 |
 | [verification](plugins/shark-skill/skills/verification/SKILL.md) | 从用户实际使用入口检查结果 |
+
+## 协作与长期维护
+
+| 入口 | 适合的请求 |
+| --- | --- |
+| [parallel-work](plugins/shark-skill/skills/parallel-work/SKILL.md) | 明确要求多 Agent 分工，或让多个候选独立完成同一任务后择优 |
+| [reflect](plugins/shark-skill/skills/reflect/SKILL.md) | 复盘反复纠正的问题，找出可以防止下次重犯的改进 |
+| [technical-writing](plugins/shark-skill/skills/technical-writing/SKILL.md) | 为新同事编写上手教程，或检查已有操作指南能否照着做 |
+| [project-sop-bootstrap](plugins/shark-skill/skills/project-sop-bootstrap/SKILL.md) | 初始化项目、维护验收流程、升级或精简协作规则、同步全局约定 |
 | [maintain-shark](plugins/shark-skill/skills/maintain-shark/SKILL.md) | 整理本插件的职责，借鉴外部 Skill 或按要求调整插件 |
 
 ## 单独使用项目 SOP
+
+只验收当前版本时使用 `verification`。需要让后续接手的人重复验收同一条业务流程时，用 `project-sop-bootstrap` 核对项目已有脚本和文档，按需裁剪[项目验收模板](plugins/shark-skill/skills/project-sop-bootstrap/templates/skills/verify-project.SKILL.md)。
 
 原有入口名 `project-sop-bootstrap` 保持不变。只安装这个 Skill 时，将 [project-sop-bootstrap 整个目录](plugins/shark-skill/skills/project-sop-bootstrap) 放进目标工具的 skills 目录，保留同级的 references 和 templates。已通过 cc-switch 等工具安装独立版时，可以用 `shark-skill:project-sop-bootstrap` 明确选择插件版。两种安装方式各自更新。
 
@@ -69,4 +93,4 @@ $shark-skill:how 我点发送以后，消息经过哪些地方？什么时候才
 
 ## 许可与来源
 
-项目采用 [MIT 许可](LICENSE)。复述、代码讲解、架构设计、影响分析、排错与验证等做法参考或改编自 [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) 及其本地 Codex 适配版。分发时保留[插件随附的版权与许可声明](plugins/shark-skill/LICENSE)。
+项目采用 [MIT 许可](LICENSE)。需求整理、代码讲解、工程设计、协作复盘、技术写作与验证等做法参考或改编自 [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) 及其本地 Codex 适配版。分发时保留[插件随附的版权与许可声明](plugins/shark-skill/LICENSE)。
