@@ -28,6 +28,12 @@ $shark-skill:ask-shark 帮我查一下首页变慢的原因，先别改代码。
 
 也可以告诉 Ask Shark 你经常重复做的事，或指定一个值得借鉴的外部 Skill。它会对照包内已有能力，建议补充现有 Skill 或新增独立入口。日常使用中遇到值得复用的做法，它会在处理完请求后简短提醒。只有明确要求改包时才修改，日常选择始终限于本包。
 
+想直接了解一个陌生项目，可以在项目目录里单独使用 `how`。它会从当前源码追踪具体操作，在对话里解释结果。
+
+```text
+$shark-skill:how 我点发送以后，消息经过哪些地方？什么时候才算保存成功？
+```
+
 ## 按需选择
 
 | 入口 | 适合的请求 |
@@ -37,6 +43,7 @@ $shark-skill:ask-shark 帮我查一下首页变慢的原因，先别改代码。
 | [brainstorming](plugins/shark-skill/skills/brainstorming/SKILL.md) | 我还没想清楚，陪我一次聊一个问题 |
 | [planning](plugins/shark-skill/skills/planning/SKILL.md) | 把聊过的内容整理成分阶段、能验收的计划 |
 | [project-sop-bootstrap](plugins/shark-skill/skills/project-sop-bootstrap/SKILL.md) | 初始化项目、升级或精简协作规则、同步全局约定 |
+| [how](plugins/shark-skill/skills/how/SKILL.md) | 从一次操作讲清现有功能怎么运行、数据存在哪里、哪个模块负责 |
 | [architect](plugins/shark-skill/skills/architect/SKILL.md) | 比较两种模块划分，判断状态由谁负责 |
 | [blast-radius](plugins/shark-skill/skills/blast-radius/SKILL.md) | 改掉这个默认值会影响哪些旧客户端 |
 | [diagnosing-bugs](plugins/shark-skill/skills/diagnosing-bugs/SKILL.md) | 定位这次变慢的原因，按要求修复并复测 |
@@ -57,4 +64,4 @@ $shark-skill:ask-shark 帮我查一下首页变慢的原因，先别改代码。
 
 ## 许可与来源
 
-项目采用 [MIT 许可](LICENSE)。复述、架构设计、影响分析、排错与验证等做法参考或改编自 [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) 及其本地 Codex 适配版。分发时保留[插件随附的版权与许可声明](plugins/shark-skill/LICENSE)。
+项目采用 [MIT 许可](LICENSE)。复述、代码讲解、架构设计、影响分析、排错与验证等做法参考或改编自 [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) 及其本地 Codex 适配版。分发时保留[插件随附的版权与许可声明](plugins/shark-skill/LICENSE)。
