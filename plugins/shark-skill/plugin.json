@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shark-skill",
+  "version": "0.1.0",
+  "description": "用聊天理清需求，按需衔接项目治理、方案设计、开发、排错、审查和验收。",
+  "author": {
+    "name": "BigSharkPBH"
+  },
+  "license": "MIT"
+}
