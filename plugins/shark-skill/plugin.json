@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "shark-skill",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "由 Ask Shark 根据需求推荐或选用 Skill，支持聊天规划、项目治理、开发、排错、审查与验收。",
   "author": {
     "name": "BigSharkPBH"
