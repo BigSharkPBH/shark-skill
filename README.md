@@ -1,6 +1,6 @@
 # shark-skill
 
-一套可以一起安装、分别使用的 AI 开发 Skill。用 [shark](plugins/shark-skill/skills/shark/SKILL.md) 接续一段从想法到交付的对话，也可以直接选择某个专项入口。全局约定保存个人偏好和授权，项目约定保存业务边界和工程门禁。
+一套可以一起安装、分别使用的 AI 开发 Skill。不知道用哪个时，可以直接问 [Ask Shark](plugins/shark-skill/skills/ask-shark/SKILL.md)。它会根据包内各个 Skill 的 `description` 选择适合当前目标的能力。你也可以直接使用专项入口。
 
 ## 在 Codex 中使用
 
@@ -12,19 +12,25 @@ codex plugin add shark-skill@shark-local
 codex plugin list --marketplace shark-local
 ```
 
-在新对话里自然描述需求，或从 Skill 列表中选择带有 `shark-skill:` 前缀的入口。例如可以这样开场。
+在新对话里选择 `shark-skill:ask-shark`。只想知道该用哪个 Skill 时，可以这样问。
 
 ```text
-$shark-skill:shark 我想做个自己用的待办工具，每天打开就知道先做什么。先聊聊。
+$shark-skill:ask-shark 最近打开首页很慢，我该用哪个 Skill？
 ```
 
-聊清楚后可以说“按刚才定的范围，给我看第一版计划”，或直接说“按刚才定的第一版实现并验证”。只讨论时方案留在对话里。清晰的小任务可以直接完成。
+想让它直接处理时，说清希望拿到的结果和范围即可。
+
+```text
+$shark-skill:ask-shark 帮我查一下首页变慢的原因，先别改代码。
+```
+
+第一种问法只会得到建议。第二种会让助手读取选中 Skill 的指导，直接开展诊断。后续可以接着说“根据刚才的发现给我一个修复计划”，不用重新选择专项入口。
 
 ## 按需选择
 
 | 入口 | 适合的请求 |
 | --- | --- |
-| [shark](plugins/shark-skill/skills/shark/SKILL.md) | 从当前进展选择下一步，串起需要的专项能力 |
+| [ask-shark](plugins/shark-skill/skills/ask-shark/SKILL.md) | 推荐适合的 Skill，或直接选择并按需使用 |
 | [in-your-own-words](plugins/shark-skill/skills/in-your-own-words/SKILL.md) | 用你的话说说我想解决什么问题 |
 | [brainstorming](plugins/shark-skill/skills/brainstorming/SKILL.md) | 我还没想清楚，陪我一次聊一个问题 |
 | [planning](plugins/shark-skill/skills/planning/SKILL.md) | 把聊过的内容整理成分阶段、能验收的计划 |
@@ -43,7 +49,7 @@ $shark-skill:shark 我想做个自己用的待办工具，每天打开就知道�
 
 ## 维护
 
-- [本地市场清单](.agents/plugins/marketplace.json) 指向 [插件目录](plugins/shark-skill)。每个 Skill 的正文只维护一份。新增入口时，在 [skills](plugins/shark-skill/skills) 下建同名子目录和 SKILL.md，写清适用场景，按需更新总入口和上表。
+- [本地市场清单](.agents/plugins/marketplace.json) 指向 [插件目录](plugins/shark-skill)。新增 Skill 时，在 [skills](plugins/shark-skill/skills) 下建立同名子目录和 SKILL.md。在文件顶部用 `name` 标明名称，用 `description` 写清适用场景与边界。更新安装后，Ask Shark 即可按描述选择，无需修改总入口。上表仅供读者查阅。
 - 其他支持独立 Skill 的工具可以一起复制所有 Skill 子目录。保留目录之间的相对位置，方便按需读取。不要编辑安装缓存。
 - 修改后用 `python scripts/check_plugin.py` 在临时 Codex 环境验证安装。更新本机版本时递增 [插件版本](plugins/shark-skill/plugin.json)，再执行安装插件的命令。本地市场指向登记时的仓库路径，保持该路径可用。
 
