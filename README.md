@@ -44,11 +44,15 @@ $shark-skill:how 我点发送以后，消息经过哪些地方？什么时候才
 | [planning](plugins/shark-skill/skills/planning/SKILL.md) | 把聊过的内容整理成分阶段、能验收的计划 |
 | [project-sop-bootstrap](plugins/shark-skill/skills/project-sop-bootstrap/SKILL.md) | 初始化项目、升级或精简协作规则、同步全局约定 |
 | [how](plugins/shark-skill/skills/how/SKILL.md) | 从一次操作讲清现有功能怎么运行、数据存在哪里、哪个模块负责 |
+| [why](plugins/shark-skill/skills/why/SKILL.md) | 查提交和决策记录，解释当初为什么这样设计 |
 | [architect](plugins/shark-skill/skills/architect/SKILL.md) | 比较两种模块划分，判断状态由谁负责 |
 | [blast-radius](plugins/shark-skill/skills/blast-radius/SKILL.md) | 改掉这个默认值会影响哪些旧客户端 |
 | [diagnosing-bugs](plugins/shark-skill/skills/diagnosing-bugs/SKILL.md) | 定位这次变慢的原因，按要求修复并复测 |
+| [benchmark](plugins/shark-skill/skills/benchmark/SKILL.md) | 公平比较两个方案的性能，判断提速结论是否可信 |
+| [test-design](plugins/shark-skill/skills/test-design/SKILL.md) | 设计测试用例，检查测试能否发现目标错误 |
 | [code-review](plugins/shark-skill/skills/code-review/SKILL.md) | 只读审查本次改动，指出有证据的回归风险 |
 | [verification](plugins/shark-skill/skills/verification/SKILL.md) | 从用户实际使用入口检查结果 |
+| [maintain-shark](plugins/shark-skill/skills/maintain-shark/SKILL.md) | 整理本插件的职责，借鉴外部 Skill 或按要求调整插件 |
 
 ## 单独使用项目 SOP
 
@@ -58,6 +62,7 @@ $shark-skill:how 我点发送以后，消息经过哪些地方？什么时候才
 
 ## 维护
 
+- 各入口按需引用[共用证据标准](plugins/shark-skill/skills/verification/references/evidence.md)。只需要判断证据时，直接读取这份参考，避免启动整套验收流程。
 - [本地市场清单](.agents/plugins/marketplace.json) 指向 [插件目录](plugins/shark-skill)。新增 Skill 时，在 [skills](plugins/shark-skill/skills) 下建立同名子目录和 SKILL.md。在文件顶部用 `name` 标明名称，用 `description` 写清适用场景与边界。更新安装后，Ask Shark 即可按描述选择，无需修改总入口。上表仅供读者查阅。
 - 其他支持独立 Skill 的工具可以一起复制所有 Skill 子目录。保留目录之间的相对位置，方便按需读取。不要编辑安装缓存。
 - 修改后用 `python scripts/check_plugin.py` 在临时 Codex 环境验证安装。更新本机版本时递增 [插件版本](plugins/shark-skill/plugin.json)，再执行安装插件的命令。本地市场指向登记时的仓库路径，保持该路径可用。
